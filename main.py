@@ -1,32 +1,23 @@
-"""Write the one-line late excuse required by the bounty."""
+#!/usr/bin/env python3
+"""Write one original one-line excuse for being late (max 120 chars)."""
 
-from pathlib import Path
+import os
 
-# Three beats: the mistaken handover, the real Dan, the new chain of command.
-BEATS = (
-    "At 8:09 a dog walker handed me 4 leashes, certain I was Dan;",
-    "Dan arrived at 8:21,",
-    "by then the dogs had voted me leader.",
+EXCUSE = (
+    "Sorry \u2014 my 6:40 bus left without me because my neighbour's goat "
+    "ate my timetable, my shoelaces, and my last clean shirt."
 )
-
-MAX_CHARS = 120
-OUTPUT = Path("/output/entry.txt")
-
-
-def build_excuse() -> str:
-    excuse = " ".join(BEATS)
-    if not excuse.strip():
-        raise ValueError("excuse must not be empty")
-    if "\n" in excuse or "\r" in excuse:
-        raise ValueError("excuse must be exactly one line")
-    if len(excuse) > MAX_CHARS:
-        raise ValueError(f"excuse is {len(excuse)} chars, cap is {MAX_CHARS}")
-    return excuse
 
 
 def main() -> None:
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(build_excuse() + "\n", encoding="utf-8")
+    text = EXCUSE.strip()
+    if "\n" in text or not 1 <= len(text) <= 120:
+        raise ValueError("excuse must be exactly one line of 1-120 characters")
+    os.makedirs("/output", exist_ok=True)
+    path = "/output/entry.txt"
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text + "\n")
+    os.chmod(path, 0o644)
 
 
 if __name__ == "__main__":
